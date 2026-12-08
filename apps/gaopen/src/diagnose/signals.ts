@@ -76,10 +76,12 @@ export const visibleText = (html: string): string =>
 /** robots.txt 가 모든 검색 로봇에게 사이트 전체를 막고 있는지. */
 export const blocksAllRobots = (robots: string): boolean => {
   const groups = robots.split(/\n(?=\s*user-agent\s*:)/i);
+  // "전부 막되 첫 화면은 허용"(네이버의 Allow: /$)처럼 허용 줄이 함께 있으면 전체 차단이 아니다.
   return groups.some(
     (group) =>
       /user-agent\s*:\s*\*\s*$/im.test(group) &&
-      /^\s*disallow\s*:\s*\/\s*$/im.test(group),
+      /^\s*disallow\s*:\s*\/\s*$/im.test(group) &&
+      !/^\s*allow\s*:\s*\/\S*\s*$/im.test(group),
   );
 };
 

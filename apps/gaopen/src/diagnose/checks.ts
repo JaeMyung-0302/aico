@@ -278,7 +278,7 @@ export const CHECKS: Check[] = [
     stage: "trust",
     title: "이용약관",
     run: byText(
-      /이용\s*약관|terms of (?:service|use)|\/terms/i,
+      /이용\s*약관|terms[\s_-]of[\s_-](?:service|use)|\/terms/i,
       "이용약관이 있어요.",
       "이용약관을 찾지 못했어요. 손님과 분쟁이 생겼을 때 기준이 돼요.",
     ),

@@ -12,6 +12,12 @@
       "dependsOn": ["^lint"],
       "env": [
         "PORT",
+        "APPLY_WEBHOOK_URL",
+        "ADMIN_KEY",
+        "RESEND_API_KEY", "APPLY_NOTIFY_EMAIL", "APPLY_MAIL_FROM", "KAKAO_REST_KEY",
+        "KAKAO_CLIENT_SECRET",
+        "SITE_URL",
+        "SCHEMA_PATH",
         "DATABASE_URL",
         "GEMINI_API_KEY",
         "KAMIS_API_KEY",

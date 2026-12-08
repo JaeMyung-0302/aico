@@ -3,7 +3,7 @@ import { attr, linkHrefs, metaContent, tags } from './html.js'
 import { blocksAllRobots, sitemapInRobots } from './signals.js'
 import type { Probes, Snapshot } from "./types.js";
 
-const USER_AGENT = "launch-check/0.1 (+site readiness check)";
+const USER_AGENT = "gaopen/0.1 (+site readiness check)";
 const TIMEOUT_MS = 8000;
 const MAX_REDIRECTS = 4;
 const MAX_PAGE_BYTES = 1_500_000;
@@ -109,7 +109,7 @@ const isImage = (fetched: Fetched | null): boolean =>
   fetched?.status === 200 && (fetched.headers['content-type'] ?? '').startsWith('image/')
 
 const probe = async (page: URL, html: string): Promise<Probes> => {
-  const missingPath = new URL(`/launch-check-${Date.now().toString(36)}`, page)
+  const missingPath = new URL(`/gaopen-check-${Date.now().toString(36)}`, page)
   const alt = alternateHost(page)
   const image = shareImageUrl(html, page.toString())
   const [notFound, robots, sitemap, altPage, shareImage, favicon] = await Promise.all([

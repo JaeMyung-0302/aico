@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /me
 
-Sitemap: https://launch-check-tau.vercel.app/sitemap.xml
+Sitemap: https://gaopen.vercel.app/sitemap.xml

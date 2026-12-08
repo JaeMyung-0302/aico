@@ -30,7 +30,11 @@
       "destination": "https://gaopen-api.aico-app.com/api/:name"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/(market|check|sell|me|manage|admin|policy)/?",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/market/:id/?",
       "destination": "/index.html"
     }
   ]

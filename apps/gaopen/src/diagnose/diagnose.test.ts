@@ -86,6 +86,15 @@ describe('analyze', () => {
     expect(statusOf(snapshot({ html, text: html }), 'mobile')).toBe('pass')
   })
 
+  it.each([
+    '<a href="https://docs.github.com/site-policy/github-terms/github-terms-of-service">Terms</a>',
+    '<a href="/terms_of_use">Terms</a>',
+    '<a href="/legal/tos">Terms of Service</a>',
+  ])('영어로 된 약관 링크도 찾는다: %s', (link) => {
+    const html = `<html><body>${link}</body></html>`
+    expect(statusOf(snapshot({ html, text: html }), 'terms')).toBe('pass')
+  })
+
   it('http 주소는 안전한 연결이 "없음"이다', () => {
     expect(statusOf(snapshot({ finalUrl: 'http://run.example.com/' }), 'secure')).toBe('missing')
   })
@@ -198,6 +207,8 @@ describe('글자 판정', () => {
     expect(blocksAllRobots('User-agent: *\nDisallow: /\n')).toBe(true)
     expect(blocksAllRobots('User-agent: *\nDisallow: /admin\n')).toBe(false)
     expect(blocksAllRobots('User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n')).toBe(false)
+    // 네이버처럼 전부 막되 첫 화면만 열어 둔 경우는 검색에 나온다.
+    expect(blocksAllRobots('User-agent: *\nDisallow: /\nAllow : /$\n')).toBe(false)
     expect(sitemapInRobots('User-agent: *\nAllow: /\nSitemap: https://a.com/s.xml')).toBe('https://a.com/s.xml')
     expect(sitemapInRobots('User-agent: *\nAllow: /')).toBeNull()
   })
@@ -229,6 +240,13 @@ describe('guard', () => {
     for (const ip of [...blocked, ...blockedV6]) expect(isPrivateAddress(ip), ip).toBe(true)
     for (const ip of ['8.8.8.8', '172.32.0.1', '2606:4700::1111']) expect(isPrivateAddress(ip), ip).toBe(false)
   })
+
+  it.each(['localhost:5173', 'http://localhost:3000/', '127.0.0.1:8080', 'http://192.168.0.10:5173', 'myapp.local'])(
+    '내 컴퓨터에서만 열리는 주소는 따로 안내한다: %s',
+    (input) => {
+      expect(() => parseTarget(input)).toThrow(expect.objectContaining({ code: 'local' }))
+    },
+  )
 
   it('주소 앞머리가 없으면 https 를 붙인다', () => {
     expect(parseTarget(' myservice.com ').toString()).toBe('https://myservice.com/')

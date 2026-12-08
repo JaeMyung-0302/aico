@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/",
@@ -30,7 +31,11 @@
       "destination": "https://gaopen-api.aico-app.com/api/:name"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/:page(market|check|sell|me|manage|admin|policy)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/market/:id",
       "destination": "/index.html"
     }
   ]

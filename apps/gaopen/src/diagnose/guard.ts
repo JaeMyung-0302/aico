@@ -2,10 +2,12 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
 export type DiagnoseErrorCode =
-  "invalid" | "blocked" | "unreachable" | "not-page";
+  "invalid" | "local" | "blocked" | "unreachable" | "not-page";
 
 const MESSAGES: Record<DiagnoseErrorCode, string> = {
   invalid: "주소를 다시 확인해 주세요. 예: myservice.com",
+  local:
+    "내 컴퓨터에서만 열리는 주소예요. 배포해서 다른 사람도 들어올 수 있는 주소를 넣거나, 아래 '아직 주소가 없어요'로 확인해 보세요.",
   blocked:
     "이 주소는 진단할 수 없어요. 누구나 들어올 수 있는 공개 주소를 넣어 주세요.",
   unreachable:
@@ -56,6 +58,15 @@ const isPrivateV6 = (ip: string): boolean => {
 export const isPrivateAddress = (ip: string): boolean =>
   isIP(ip) === 4 ? isPrivateV4(ip) : isPrivateV6(ip);
 
+/** 만드는 사람의 컴퓨터나 같은 와이파이 안에서만 열리는 주소. 바이브코딩 중에 가장 많이 넣는 주소다. */
+const isLocalHost = (host: string): boolean => {
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local"))
+    return true;
+  if (isIP(host) !== 4) return false;
+  const [a = 0, b = 0] = host.split(".").map(Number);
+  return a === 127 || a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+};
+
 /** 손님이 넣은 글자를 주소로 바꾼다. http(s) 와 기본 포트, 이름으로 된 주소만 받는다. */
 export const parseTarget = (input: string): URL => {
   const trimmed = input.trim();
@@ -66,6 +77,7 @@ export const parseTarget = (input: string): URL => {
     : `https://${trimmed}`;
   if (!URL.canParse(withScheme)) throw new DiagnoseError("invalid");
   const url = new URL(withScheme);
+  if (isLocalHost(url.hostname)) throw new DiagnoseError("local");
   if (!url.hostname.includes(".")) throw new DiagnoseError("invalid");
   assertShape(url);
   return url;

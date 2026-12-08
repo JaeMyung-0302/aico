@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /me
-
-Sitemap: https://launch-check-tau.vercel.app/sitemap.xml

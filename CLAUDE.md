@@ -16,7 +16,7 @@
 | neurex-viz | 5181     | 4006    | -           |
 | MiriPet    | 8082 (Expo) | 4008  | 5439        |
 | You-In-Heart | 8083 (Expo) | 4009 | 5440       |
-| LaunchCheck | 5184     | - (Vercel 함수) | -      |
+| 가오픈(gaopen) | 5184  | 4011 (AWS) | 5442 (로컬) |
 
 ### 규칙
 

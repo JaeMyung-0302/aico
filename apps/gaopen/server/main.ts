@@ -71,7 +71,7 @@ const start = async (): Promise<void> => {
   // 새 표와 새 칸을 서버가 켜질 때 맞춘다. schema.sql 은 여러 번 실행해도 같은 결과가 된다.
   const schemaPath = process.env.SCHEMA_PATH
   if (schemaPath) await runScript(readFileSync(schemaPath, 'utf8'))
-  server.listen(PORT, () => console.info(`launch-check api listening on ${PORT}`))
+  server.listen(PORT, () => console.info(`gaopen api listening on ${PORT}`))
 }
 
 start().catch((error: unknown) => {

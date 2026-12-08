@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /me
+
+Sitemap: https://gaopen.vercel.app/sitemap.xml

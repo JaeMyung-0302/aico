@@ -1,0 +1,96 @@
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
+
+export type DiagnoseErrorCode =
+  "invalid" | "blocked" | "unreachable" | "not-page";
+
+const MESSAGES: Record<DiagnoseErrorCode, string> = {
+  invalid: "주소를 다시 확인해 주세요. 예: myservice.com",
+  blocked:
+    "이 주소는 진단할 수 없어요. 누구나 들어올 수 있는 공개 주소를 넣어 주세요.",
+  unreachable:
+    "주소가 열리지 않아요. 주소가 맞는지, 지금 접속이 되는지 확인해 주세요.",
+  "not-page":
+    "이 주소는 화면이 아니라 파일로 응답해요. 서비스 첫 화면 주소를 넣어 주세요.",
+};
+
+export class DiagnoseError extends Error {
+  readonly code: DiagnoseErrorCode;
+
+  constructor(code: DiagnoseErrorCode) {
+    super(MESSAGES[code]);
+    this.code = code;
+  }
+}
+
+const isPrivateV4 = (ip: string): boolean => {
+  const [a = 0, b = 0] = ip.split(".").map(Number);
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && (b === 168 || b === 0)) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224
+  );
+};
+
+const isPrivateV6 = (ip: string): boolean => {
+  const lower = ip.toLowerCase();
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(lower)?.[1];
+  if (mapped) return isPrivateV4(mapped);
+  return (
+    lower === "::" ||
+    lower === "::1" ||
+    lower.startsWith("::ffff:") ||
+    lower.startsWith("64:ff9b:") ||
+    /^f[cd]/.test(lower) ||
+    /^fe[89ab]/.test(lower)
+  );
+};
+
+/** 내부망·자기 자신·클라우드 내부 주소인지. 이런 주소는 서버가 대신 읽어 주면 안 된다. */
+export const isPrivateAddress = (ip: string): boolean =>
+  isIP(ip) === 4 ? isPrivateV4(ip) : isPrivateV6(ip);
+
+/** 손님이 넣은 글자를 주소로 바꾼다. http(s) 와 기본 포트, 이름으로 된 주소만 받는다. */
+export const parseTarget = (input: string): URL => {
+  const trimmed = input.trim();
+  if (trimmed.length === 0 || trimmed.length > 300)
+    throw new DiagnoseError("invalid");
+  const withScheme = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+  if (!URL.canParse(withScheme)) throw new DiagnoseError("invalid");
+  const url = new URL(withScheme);
+  if (!url.hostname.includes(".")) throw new DiagnoseError("invalid");
+  assertShape(url);
+  return url;
+};
+
+const assertShape = (url: URL): void => {
+  const isHttp = url.protocol === "http:" || url.protocol === "https:";
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  if (!isHttp || url.port !== "" || url.username !== "" || isIP(host) !== 0)
+    throw new DiagnoseError("blocked");
+  if (
+    host === "localhost" ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal")
+  )
+    throw new DiagnoseError("blocked");
+};
+
+/** 주소가 가리키는 서버가 전부 공개 주소인지 확인한다. 이동(리다이렉트)할 때마다 다시 부른다. */
+export const assertPublic = async (url: URL): Promise<void> => {
+  assertShape(url);
+  const addresses = await lookup(url.hostname, { all: true }).catch(() => {
+    throw new DiagnoseError("unreachable");
+  });
+  if (addresses.length === 0) throw new DiagnoseError("unreachable");
+  if (addresses.some(({ address }) => isPrivateAddress(address)))
+    throw new DiagnoseError("blocked");
+};

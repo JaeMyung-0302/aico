@@ -1,0 +1,48 @@
+name: launch-check
+
+# AWS 서버에서는 /app/launch-check 에 이 파일, schema.sql, dist/main.cjs, .env 를 두고 `docker compose up -d` 한다.
+# 내 컴퓨터에서는 `pnpm db:up` 으로 db 만 띄운다. 두 포트 모두 서버 안(127.0.0.1)에서만 열린다.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: launchcheck
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?server/.env 에 POSTGRES_PASSWORD 를 넣어 주세요}
+      POSTGRES_DB: launchcheck
+    ports:
+      - '127.0.0.1:5442:5432'
+    volumes:
+      - launch_check_pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U launchcheck -d launchcheck']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    image: node:22-alpine
+    restart: unless-stopped
+    command: ['node', '/srv/main.cjs']
+    environment:
+      PORT: 4011
+      DATABASE_URL: postgres://launchcheck:${POSTGRES_PASSWORD}@db:5432/launchcheck
+      ADMIN_KEY: ${ADMIN_KEY:?server/.env 에 ADMIN_KEY 를 넣어 주세요}
+      APPLY_WEBHOOK_URL: ${APPLY_WEBHOOK_URL:-}
+      SCHEMA_PATH: /srv/schema.sql
+      # 손님이 여는 주소. 주소를 바꾸면 여기와 카카오 Redirect URI 를 같이 바꾼다.
+      SITE_URL: ${SITE_URL:-https://launch-check-tau.vercel.app}
+      KAKAO_REST_KEY: ${KAKAO_REST_KEY:-}
+      KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET:-}
+    ports:
+      - '127.0.0.1:4011:4011'
+    volumes:
+      - ./dist/main.cjs:/srv/main.cjs:ro
+      - ./schema.sql:/srv/schema.sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  launch_check_pgdata:

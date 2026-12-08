@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:name(listings|admin|auth|events)",
+      "destination": "https://launch-check-api.aico-app.com/api/:name"
+    },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

@@ -1,0 +1,68 @@
+:root {
+  --color-bg: #fbf7f2;
+  --color-surface: #ffffff;
+  --color-text: #1f1a16;
+  --color-muted: #6b6159;
+  --color-line: #ece4da;
+  --color-primary: #d9431e;
+  --color-primary-soft: #ffeee6;
+  --color-pass: #0f9d58;
+  --color-pass-soft: #e6f6ee;
+  --color-warn: #c77700;
+  --color-warn-soft: #fff4de;
+  --color-missing: #d93a3a;
+  --color-missing-soft: #fdecec;
+  --color-unknown: #8a93a3;
+  --color-unknown-soft: #eef0f4;
+  --radius-m: 14px;
+  --radius-l: 24px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --font-s: 14px;
+  --font-m: 16px;
+  --font-l: 20px;
+  --font-xl: 28px;
+  --font-xxl: 40px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family:
+    'Pretendard Variable',
+    Pretendard,
+    -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  font-size: var(--font-m);
+  line-height: 1.6;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}

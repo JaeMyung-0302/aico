@@ -1,0 +1,37 @@
+{
+  "name": "launch-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5184 --strictPort",
+    "build": "tsc -b && vite build",
+    "lint": "eslint --max-warnings 0",
+    "test": "vitest run",
+    "check-types": "tsc --noEmit",
+    "build:server": "esbuild server/main.ts --bundle --platform=node --target=node22 --format=cjs --external:pg-native --outfile=server/dist/main.cjs",
+    "db:up": "docker compose -f server/docker-compose.yml --env-file server/.env up -d db"
+  },
+  "dependencies": {
+    "classnames": "^2.5.1",
+    "pg": "^8.13.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-router-dom": "^7.6.2"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^22.15.3",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^4.5.2",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.39.1",
+    "sass": "^1.89.1",
+    "typescript": "^5.9.2",
+    "vite": "^6.3.5",
+    "vitest": "^4.0.18"
+  }
+}

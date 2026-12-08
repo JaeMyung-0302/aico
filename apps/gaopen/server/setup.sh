@@ -3,7 +3,7 @@
 # 사용: bash setup.sh   (같은 폴더에 docker-compose.yml, schema.sql, main.cjs, nginx.conf 가 있어야 한다)
 set -euo pipefail
 
-APP_DIR=/app/launch-check
+APP_DIR=/app/gaopen
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 sudo install -d -o "$USER" "$APP_DIR" "$APP_DIR/dist"
@@ -22,13 +22,13 @@ cd "$APP_DIR"
 docker compose up -d
 docker compose restart api
 
-if [ ! -f /etc/nginx/sites-available/launch-check ]; then
-  sudo cp "$HERE/nginx.conf" /etc/nginx/sites-available/launch-check
-  sudo ln -sf /etc/nginx/sites-available/launch-check /etc/nginx/sites-enabled/launch-check
+if [ ! -f /etc/nginx/sites-available/gaopen ]; then
+  sudo cp "$HERE/nginx.conf" /etc/nginx/sites-available/gaopen
+  sudo ln -sf /etc/nginx/sites-available/gaopen /etc/nginx/sites-enabled/gaopen
   sudo nginx -t
   sudo systemctl reload nginx
 fi
 
 sleep 3
 curl -fsS http://127.0.0.1:4011/health && echo " ← 서버 응답 정상"
-echo "다음: DNS 가 연결된 뒤  sudo certbot --nginx -d launch-check-api.aico-app.com"
+echo "다음: DNS 가 연결된 뒤  sudo certbot --nginx -d gaopen-api.aico-app.com"

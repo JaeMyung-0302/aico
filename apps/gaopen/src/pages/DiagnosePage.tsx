@@ -113,8 +113,9 @@ export const DiagnosePage = () => {
   return (
     <StartScreen
       error={view.error}
-      initialUrl={target}
-      initialGoal={target === '' ? null : urlGoal}
+      // 진단이 실패했을 때만 넣었던 값을 남긴다. "다른 주소 진단하기"는 빈 칸에서 시작한다.
+      initialUrl={view.error ? target : ''}
+      initialGoal={view.error ? urlGoal : null}
       onUrlSubmit={handleUrlSubmit}
       onNoUrlClick={() => setView({ kind: 'questions' })}
     />

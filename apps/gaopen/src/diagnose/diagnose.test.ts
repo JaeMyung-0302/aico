@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { analyze, isBuilderHost } from './checks'
-import { alternateHost, decodeEscapes, scriptUrls } from './collect'
+import { alternateHost, decodeEscapes, isLoginWall, scriptUrls } from './collect'
 import { DiagnoseError, isPrivateAddress, parseTarget } from './guard'
 import { findSecrets } from './secrets'
 import {
@@ -198,6 +198,13 @@ describe('글자 판정', () => {
     expect(hasSocialLogin('이메일과 비밀번호로 로그인')).toBe(false)
   })
 
+  it('Supabase 라이브러리에 들어 있는 함수 이름만으로는 간편 로그인으로 보지 않는다', () => {
+    // 케어스케줄러(이메일 로그인만 있음)의 화면 코드에 실제로 들어 있던 조각
+    expect(hasSocialLogin('session:null},error:e};throw e}}async signInWithOAuth(e){var t,s,r,i;return')).toBe(false)
+    for (const text of ['signInWithOAuth({provider:"kakao"', "signInWithOAuth({ provider: 'google', options: {} })"])
+      expect(hasSocialLogin(text), text).toBe(true)
+  })
+
   it('코드를 실행하지 않았을 때 보이는 글자만 남긴다', () => {
     expect(visibleText('<div id="root"></div><script>const a="긴 글"</script><style>p{}</style>')).toBe('')
     expect(visibleText('<h1>달리기&nbsp;일지</h1><p>기록</p>')).toBe('달리기 일지 기록')
@@ -293,6 +300,19 @@ describe('collect helpers', () => {
     expect(alternateHost(new URL('https://www.example.co.kr/'))?.hostname).toBe('example.co.kr')
     expect(alternateHost(new URL('https://example.co.kr/'))?.hostname).toBe('www.example.co.kr')
     expect(alternateHost(new URL('https://app.example.com/'))).toBeNull()
+  })
+
+  it('로그인 화면으로 보내는 미리보기 주소를 알아본다', () => {
+    const vercel = new URL('https://my-app-git-main-me.vercel.app/')
+    expect(isLoginWall(vercel, new URL('https://vercel.com/sso-api?url=https%3A%2F%2Fmy-app-git-main-me.vercel.app%2F&nonce=1'))).toBe(true)
+    const lovable = new URL('https://preview--my-app.lovable.app/')
+    expect(isLoginWall(lovable, new URL('https://lovable.dev/auth-bridge?project_id=p&return_url=https%3A%2F%2Fpreview--my-app.lovable.app%2F'))).toBe(true)
+  })
+
+  it('내 주소로 옮겨 가는 것은 로그인 화면으로 보지 않는다', () => {
+    expect(isLoginWall(new URL('https://my-app.vercel.app/'), new URL('https://myapp.com/'))).toBe(false)
+    expect(isLoginWall(new URL('https://example.com/'), new URL('https://www.example.com/?from=example.com'))).toBe(false)
+    expect(isLoginWall(new URL('https://my-app.vercel.app/'), new URL('https://myapp.com/?q=%E0%A4%A'))).toBe(false)
   })
 
   it('제작 도구 주소를 알아본다', () => {

@@ -35,6 +35,21 @@ const readLimited = async (
   return Buffer.concat(chunks).subarray(0, maxBytes).toString("utf8");
 };
 
+/** 주소의 뿌리 이름. static.example.com 과 example.com 을 같은 곳으로 본다. */
+const rootOf = (host: string): string => {
+  const labels = host.split('.')
+  const hasCountrySuffix = /^(?:co|or|ne|go|ac|pe|com)$/.test(labels.at(-2) ?? '')
+  return labels.slice(hasCountrySuffix ? -3 : -2).join('.')
+}
+
+/**
+ * 다른 사이트로 보내면서 원래 주소를 돌아올 곳으로 달아 두면 로그인 화면이다.
+ * Vercel·Lovable 미리보기 주소가 이렇게 제작 도구의 로그인 화면으로 보낸다. 내 주소로 옮겨 가는 것과 구분된다.
+ */
+export const isLoginWall = (from: URL, to: URL): boolean =>
+  rootOf(to.hostname) !== rootOf(from.hostname) &&
+  [...to.searchParams.values()].some((value) => value.includes(from.hostname))
+
 /** 이동할 때마다 공개 주소인지 다시 확인하면서 읽는다. */
 const safeFetch = async (start: URL, maxBytes: number): Promise<Fetched> => {
   let current = start;
@@ -50,7 +65,9 @@ const safeFetch = async (start: URL, maxBytes: number): Promise<Fetched> => {
     const location = response.headers.get("location");
     if (response.status >= 300 && response.status < 400 && location) {
       await response.body?.cancel().catch(() => undefined);
-      current = new URL(location, current);
+      const next = new URL(location, current);
+      if (isLoginWall(current, next)) throw new DiagnoseError("private");
+      current = next;
       continue;
     }
     return {
@@ -71,13 +88,6 @@ export const decodeEscapes = (source: string): string =>
   source.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex: string) =>
     String.fromCharCode(Number.parseInt(hex, 16)),
   );
-
-/** 주소의 뿌리 이름. static.example.com 과 example.com 을 같은 곳으로 본다. */
-const rootOf = (host: string): string => {
-  const labels = host.split('.')
-  const hasCountrySuffix = /^(?:co|or|ne|go|ac|pe|com)$/.test(labels.at(-2) ?? '')
-  return labels.slice(hasCountrySuffix ? -3 : -2).join('.')
-}
 
 /** 첫 화면이 불러오는 화면 코드 파일 목록. 남의 주소에 있는 것은 뺀다. */
 export const scriptUrls = (html: string, pageUrl: string): URL[] => {
@@ -143,6 +153,7 @@ const probe = async (page: URL, html: string): Promise<Probes> => {
 /** 주소 하나를 읽어 진단에 필요한 재료를 모은다. */
 export const collect = async (target: URL): Promise<Snapshot> => {
   const page = await safeFetch(target, MAX_PAGE_BYTES);
+  if (page.status === 401 || page.status === 403) throw new DiagnoseError("private");
   if (page.status >= 400) throw new DiagnoseError("unreachable");
   if (!(page.headers["content-type"] ?? "").includes("html"))
     throw new DiagnoseError("not-page");

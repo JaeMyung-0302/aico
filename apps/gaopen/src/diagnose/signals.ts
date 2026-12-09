@@ -60,7 +60,7 @@ export const hasRefundPolicy = (text: string): boolean =>
   );
 
 export const hasSocialLogin = (text: string): boolean =>
-  /kauth\.kakao|Kakao\.Auth|nid\.naver\.com|accounts\.google\.com|appleid\.apple\.com|signInWithOAuth|signInWithPopup|GoogleAuthProvider|gsi\/client|next-auth|(?:카카오|네이버|구글|Google|Kakao|Naver)(?:톡)?\s*(?:계정)?(?:으로|로)?\s*(?:로그인|시작하기|계속하기)|(?:Sign in|Continue|Log in) with (?:Google|Kakao|Apple)/i.test(
+  /kauth\.kakao|Kakao\.Auth|nid\.naver\.com|accounts\.google\.com|appleid\.apple\.com|signInWithOAuth\(\{\s*provider\s*:\s*["'`](?:kakao|google|apple|github|naver)|signInWithPopup|GoogleAuthProvider|gsi\/client|next-auth|(?:카카오|네이버|구글|Google|Kakao|Naver)(?:톡)?\s*(?:계정)?(?:으로|로)?\s*(?:로그인|시작하기|계속하기)|(?:Sign in|Continue|Log in) with (?:Google|Kakao|Apple)/i.test(
     text,
   );
 

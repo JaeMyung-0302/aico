@@ -32,7 +32,7 @@ export const DiagnosePage = () => {
   // 주소(?u=)가 바뀔 때마다 그 주소를 진단한다. 결과 주소를 그대로 남에게 보낼 수 있다.
   useEffect(() => {
     if (target === '') {
-      setView({ kind: 'start' })
+      setView((previous) => (previous.kind === 'questions' ? previous : { kind: 'start' }))
       return
     }
     let isActive = true
@@ -77,6 +77,11 @@ export const DiagnosePage = () => {
     else setView({ kind: 'result', result: { ...view.result, goal } })
   }
 
+  const handleNoUrlClick = () => {
+    setParams({})
+    setView({ kind: 'questions' })
+  }
+
   const handleRestart = () => {
     setParams({})
     setView({ kind: 'start' })
@@ -117,7 +122,7 @@ export const DiagnosePage = () => {
       initialUrl={view.error ? target : ''}
       initialGoal={view.error ? urlGoal : null}
       onUrlSubmit={handleUrlSubmit}
-      onNoUrlClick={() => setView({ kind: 'questions' })}
+      onNoUrlClick={handleNoUrlClick}
     />
   )
 }

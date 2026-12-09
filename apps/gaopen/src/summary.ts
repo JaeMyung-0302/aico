@@ -62,7 +62,10 @@ export const summarize = (checks: CheckResult[], goal: Goal = 'sell'): StageSumm
       status: worst(own.map((check) => check.status)),
       todo: own.filter((check) => check.status === 'missing' || check.status === 'warn').length,
     }
-  }).filter((stage) => goal === 'sell' || stage.checks.length > 0)
+  })
+    .filter((stage) => goal === 'sell' || stage.checks.length > 0)
+    // 숨긴 단계가 있어도 번호는 1, 2, 3 으로 이어지게 한다.
+    .map((stage, index) => ({ ...stage, step: index + 1 }))
 
 /** 확인된 항목 중 통과한 비율(0~100). 확인하지 못한 항목은 계산에서 뺀다. */
 export const readiness = (checks: CheckResult[]): number => {

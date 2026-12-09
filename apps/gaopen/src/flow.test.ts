@@ -117,6 +117,7 @@ describe('무료로 공개할 때', () => {
   it('돈 받기 단계는 보이지 않고, 믿게 하기는 결제 대신 쓰는 것을 묻는다', () => {
     const stages = summarize(checksFor(ALL, 'free'), 'free')
     expect(stages.map((stage) => stage.id)).toEqual(['show', 'trust', 'promote'])
+    expect(stages.map((stage) => stage.step)).toEqual([1, 2, 3])
     expect(stages.find((stage) => stage.id === 'trust')?.question).not.toContain('결제')
   })
 

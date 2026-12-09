@@ -70,7 +70,7 @@ const runOwnDomain = ({ finalUrl }: Snapshot): Outcome =>
   isBuilderHost(hostOf(finalUrl))
     ? [
         "missing",
-        `지금 주소(${hostOf(finalUrl)})는 제작 도구가 빌려준 주소예요. 내 이름으로 된 주소가 있어야 손님이 믿고, 결제 심사도 받을 수 있어요.`,
+        `지금 주소(${hostOf(finalUrl)})는 제작 도구가 빌려준 주소예요. 내 이름으로 된 주소가 있어야 처음 온 사람이 믿고 들어와요. 돈을 받으려면 결제 심사에도 필요해요.`,
       ]
     : ["pass", "내 이름으로 된 주소를 쓰고 있어요."];
 
@@ -79,7 +79,7 @@ const runSecure = ({ finalUrl }: Snapshot): Outcome =>
     ? ["pass", "주소창에 자물쇠가 표시돼요."]
     : [
         "missing",
-        '주소창에 "주의 요함"이 떠요. 손님이 불안해하고, 결제도 붙일 수 없어요.',
+        '주소창에 "주의 요함"이 떠요. 들어온 사람이 불안해서 나가고, 결제도 붙일 수 없어요.',
       ];
 
 const runWwwUnified = ({ finalUrl, probes }: Snapshot): Outcome => {
@@ -260,7 +260,7 @@ export const CHECKS: Check[] = [
     run: byTest(
       hasContact,
       "전화번호나 메일 주소, 카카오톡 채널이 보여요.",
-      "문제가 생겼을 때 연락할 곳을 찾지 못했어요. 손님이 결제를 망설여요.",
+      "문제가 생겼을 때 연락할 곳을 찾지 못했어요. 처음 온 사람이 믿고 쓰기 어렵고, 결제도 망설여요.",
     ),
   },
   {

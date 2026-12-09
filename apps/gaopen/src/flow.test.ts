@@ -67,6 +67,13 @@ describe('checksFromAnswers', () => {
     expect(noBusiness.find((item) => item.id === 'payment')?.detail).toContain('계좌이체')
   })
 
+  it('무료면 약관 항목에 환불 규정을 묻지 않는다', () => {
+    const titleOf = (answers: Answers) =>
+      checksFromAnswers(answers).find((item) => item.id === 'policies')?.title
+    expect(titleOf({ ...ANSWERS, selling: FREE })).not.toContain('환불')
+    expect(titleOf(ANSWERS)).toContain('환불')
+  })
+
   it('답을 신청 메모 한 줄로 만든다', () => {
     expect(answersMemo(ANSWERS)).toContain('무엇으로 만들었나요? 러버블')
   })

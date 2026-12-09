@@ -2,7 +2,7 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
 export type DiagnoseErrorCode =
-  "invalid" | "local" | "private" | "blocked" | "unreachable" | "not-page";
+  "invalid" | "local" | "private" | "denied" | "blocked" | "unreachable" | "not-page";
 
 const MESSAGES: Record<DiagnoseErrorCode, string> = {
   invalid: "주소를 다시 확인해 주세요. 예: myservice.com",
@@ -10,6 +10,8 @@ const MESSAGES: Record<DiagnoseErrorCode, string> = {
     "내 컴퓨터에서만 열리는 주소예요. 배포해서 다른 사람도 들어올 수 있는 주소를 넣거나, 아래 '아직 주소가 없어요'로 확인해 보세요.",
   private:
     "로그인해야 열리는 미리보기 주소예요. 배포한 뒤 받은, 누구나 열 수 있는 공개 주소를 넣어 주세요.",
+  denied:
+    "이 주소가 바깥 접속을 막고 있어서 진단하지 못했어요. 로그인해야 열리는 주소라면 누구나 열 수 있는 공개 주소를 넣어 주세요.",
   blocked:
     "이 주소는 진단할 수 없어요. 누구나 들어올 수 있는 공개 주소를 넣어 주세요.",
   unreachable:

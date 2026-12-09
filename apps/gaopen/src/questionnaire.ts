@@ -66,7 +66,7 @@ export const checksFromAnswers = (answers: Answers): CheckResult[] => [
   {
     id: 'policies',
     stage: 'trust',
-    title: '약관·개인정보처리방침·환불 규정',
+    title: answers.selling === FREE ? '약관·개인정보처리방침' : '약관·개인정보처리방침·환불 규정',
     status: 'unknown',
     detail: '주소가 생기면 함께 확인해 드려요.',
   },

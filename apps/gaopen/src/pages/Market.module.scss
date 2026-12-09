@@ -286,3 +286,29 @@ article > .thumb {
     align-items: stretch;
   }
 }
+
+.recruit {
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  border-style: dashed;
+  background: var(--color-primary-soft);
+}
+
+.recruitTitle {
+  font-size: var(--font-l);
+}
+
+.recruitLead {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.recruitCheck {
+  color: var(--color-primary);
+  font-size: var(--font-s);
+  font-weight: 600;
+  text-decoration: none;
+}

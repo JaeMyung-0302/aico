@@ -90,6 +90,21 @@ export const MarketPage = () => {
   )
 }
 
+const Recruit = () => (
+  <div className={cx('card', 'recruit')}>
+    <strong className={cx('recruitTitle')}>내 서비스도 여기에</strong>
+    <p className={cx('recruitLead')}>
+      AI 와 함께 만든 것이면 무엇이든 돼요. 무료로 올리고, 관심 있는 사람을 바로 만나요.
+    </p>
+    <Link to="/sell" className={cx('primary')}>
+      내 것 올리기
+    </Link>
+    <Link to="/check" className={cx('recruitCheck')}>
+      올리기 전에 빠진 것부터 확인하기 →
+    </Link>
+  </div>
+)
+
 const Grid = ({ listings, filter }: { listings: Listing[]; filter: Filter }) => {
   const shown = listings.filter((listing) => filter === 'all' || listing.kind === filter)
   if (shown.length === 0)
@@ -107,6 +122,7 @@ const Grid = ({ listings, filter }: { listings: Listing[]; filter: Filter }) => 
       {shown.map((listing) => (
         <Card key={listing.id} listing={listing} />
       ))}
+      <Recruit />
     </div>
   )
 }

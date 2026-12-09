@@ -128,7 +128,11 @@ export const ResultScreen = ({
       {url && (
         <Link className={cx('sellBanner')} to={`/sell?u=${encodeURIComponent(url)}`}>
           <strong>이 서비스를 장터에 올려 보세요</strong>
-          <span>소개 페이지가 생기고, 사고 싶은 사람이 바로 연락할 수 있어요. 무료예요. →</span>
+          <span>
+            {goal === 'free'
+              ? '소개 페이지가 생기고, 써 보고 싶은 사람이 바로 찾아와요. 무료예요. →'
+              : '소개 페이지가 생기고, 사고 싶은 사람이 바로 연락할 수 있어요. 무료예요. →'}
+          </span>
         </Link>
       )}
 

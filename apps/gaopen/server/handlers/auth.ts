@@ -10,6 +10,7 @@ import {
   siteUrl,
   STATE_COOKIE,
 } from '../../src/market/session.js'
+import { readStateCookie, stateCookieValue } from '../../src/market/next-path.js'
 import { safeEqual } from '../../src/market/store.js'
 import {
   createSession,
@@ -21,10 +22,6 @@ import {
 
 const STATE_SECONDS = 600
 
-/** 로그인 뒤 돌아갈 곳. 우리 사이트 안의 길만 받는다. */
-const safeNext = (value: string | null): string =>
-  value !== null && /^\/(?!\/)[\w\-/]*$/.test(value) ? value : '/'
-
 const redirect = (path: string, cookies: string[] = []): Response => {
   const headers = new Headers({ location: `${siteUrl()}${path}`, 'cache-control': 'no-store' })
   for (const value of cookies) headers.append('set-cookie', value)
@@ -33,19 +30,22 @@ const redirect = (path: string, cookies: string[] = []): Response => {
 
 const start = (params: URLSearchParams): Response => {
   const state = randomBytes(16).toString('base64url')
-  const next = encodeURIComponent(safeNext(params.get('next')))
   return new Response(null, {
     status: 302,
     headers: {
       location: authorizeUrl(state),
       'cache-control': 'no-store',
-      'set-cookie': cookie(STATE_COOKIE, `${state}.${next}`, STATE_SECONDS),
+      'set-cookie': cookie(
+        STATE_COOKIE,
+        stateCookieValue(state, params.get('next') ?? '/'),
+        STATE_SECONDS,
+      ),
     },
   })
 }
 
 const callback = async (request: Request, params: URLSearchParams): Promise<Response> => {
-  const [expected = '', next = ''] = readCookie(request, STATE_COOKIE).split('.')
+  const { state: expected, next } = readStateCookie(readCookie(request, STATE_COOKIE))
   const clearState = cookie(STATE_COOKIE, '', 0)
   const code = params.get('code')
   // 카카오 화면에서 취소했거나, 우리가 시작하지 않은 로그인이면 받아 주지 않는다.
@@ -54,7 +54,7 @@ const callback = async (request: Request, params: URLSearchParams): Promise<Resp
   const user = await upsertKakaoUser(await fetchKakaoProfile(code))
   if (user === null) return redirect('/?login=blocked', [clearState])
   const token = await createSession(user.id)
-  return redirect(safeNext(decodeURIComponent(next)), [
+  return redirect(next, [
     clearState,
     cookie(SESSION_COOKIE, token, SESSION_SECONDS),
   ])

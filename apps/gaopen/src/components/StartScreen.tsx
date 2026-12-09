@@ -1,22 +1,35 @@
 import classNames from 'classnames/bind'
 import { useState, type FormEvent } from 'react'
-import { STAGES } from '../summary'
+import { STAGES, type Goal } from '../summary'
+import { GoalPicker } from './GoalPicker'
 import styles from './StartScreen.module.scss'
 
 const cx = classNames.bind(styles)
 
 type Props = {
   error?: string
-  onUrlSubmit: (url: string) => void
+  onUrlSubmit: (url: string, goal: Goal) => void
   onNoUrlClick: () => void
 }
 
 export const StartScreen = ({ error, onUrlSubmit, onNoUrlClick }: Props) => {
   const [url, setUrl] = useState('')
+  const [goal, setGoal] = useState<Goal | null>(null)
+  const [isGoalMissing, setIsGoalMissing] = useState(false)
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    if (url.trim() !== '') onUrlSubmit(url.trim())
+    if (url.trim() === '') return
+    if (goal === null) {
+      setIsGoalMissing(true)
+      return
+    }
+    onUrlSubmit(url.trim(), goal)
+  }
+
+  const handleGoalChange = (next: Goal) => {
+    setGoal(next)
+    setIsGoalMissing(false)
   }
 
   return (
@@ -27,11 +40,18 @@ export const StartScreen = ({ error, onUrlSubmit, onNoUrlClick }: Props) => {
         지금 팔 수 있나요?
       </h1>
       <p className={cx('lead')}>
-        주소를 넣으면 손님에게 돈을 받기까지 무엇이 빠졌는지 알려 드려요. 무료이고, 가입도 필요
-        없어요.
+        주소를 넣으면 누구나 쓰게 하기까지, 돈을 받기까지 무엇이 빠졌는지 알려 드려요. 무료이고,
+        가입도 필요 없어요.
       </p>
       <form className={cx('form')} onSubmit={handleSubmit}>
-        <label className={cx('label')} htmlFor="service-url">
+        <p className={cx('label')}>이걸로 돈을 받을 건가요?</p>
+        <GoalPicker value={goal} onChange={handleGoalChange} />
+        {isGoalMissing && (
+          <p className={cx('error')} role="alert">
+            돈을 받을 건지 먼저 골라 주세요. 무료면 팔 때만 필요한 항목은 빼고 보여 드려요.
+          </p>
+        )}
+        <label className={cx('label', 'urlLabel')} htmlFor="service-url">
           내 서비스 주소
         </label>
         <div className={cx('row')}>

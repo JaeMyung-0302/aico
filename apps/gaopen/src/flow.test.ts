@@ -3,7 +3,7 @@ import { parseApplication } from '../api/apply'
 import type { CheckResult, StageId, Status } from './diagnose/types'
 import { recommend } from './products'
 import { answersMemo, checksFromAnswers, FREE, NO_BUSINESS, type Answers } from './questionnaire'
-import { readiness, summarize } from './summary'
+import { checksFor, readiness, summarize } from './summary'
 
 const check = (stage: StageId, status: Status): CheckResult => ({
   id: `${stage}-${status}`,
@@ -90,5 +90,40 @@ describe('parseApplication', () => {
     const parsed = parseApplication({ name: '가'.repeat(100), contact: 'a', memo: '나'.repeat(5000) })
     expect(parsed?.name).toHaveLength(40)
     expect(parsed?.memo).toHaveLength(1000)
+  })
+})
+
+describe('무료로 공개할 때', () => {
+  const named = (id: string, stage: StageId, status: Status): CheckResult => ({ id, stage, status, title: '', detail: '' })
+  const ALL = [
+    named('own-domain', 'show', 'missing'),
+    named('biz-number', 'trust', 'missing'),
+    named('mail-order', 'trust', 'missing'),
+    named('privacy', 'trust', 'missing'),
+    named('terms', 'trust', 'missing'),
+    named('refund', 'trust', 'missing'),
+    named('secrets', 'trust', 'pass'),
+    named('payment', 'pay', 'missing'),
+    named('price', 'pay', 'missing'),
+    named('login', 'pay', 'unknown'),
+    named('share', 'promote', 'warn'),
+  ]
+
+  it('판매에만 필요한 항목은 빼고 본다', () => {
+    expect(checksFor(ALL, 'free').map((check) => check.id)).toEqual(['own-domain', 'privacy', 'secrets', 'share'])
+    expect(checksFor(ALL, 'sell')).toHaveLength(ALL.length)
+  })
+
+  it('돈 받기 단계는 보이지 않고, 믿게 하기는 결제 대신 쓰는 것을 묻는다', () => {
+    const stages = summarize(checksFor(ALL, 'free'), 'free')
+    expect(stages.map((stage) => stage.id)).toEqual(['show', 'trust', 'promote'])
+    expect(stages.map((stage) => stage.step)).toEqual([1, 2, 3])
+    expect(stages.find((stage) => stage.id === 'trust')?.question).not.toContain('결제')
+  })
+
+  it('결제가 비어 있어도 주소 열기를 권한다', () => {
+    const stages = summarize(checksFor(ALL, 'free'), 'free')
+    expect(recommend(stages, false, 'free')).toBe('open')
+    expect(recommend(summarize(ALL), false, 'sell')).toBe('pay')
   })
 })

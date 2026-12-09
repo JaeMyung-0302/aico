@@ -77,6 +77,7 @@ export const POST = async (request: Request): Promise<Response> => {
     const created = await createListing({
       ...parsed.value,
       url: snapshot.finalUrl,
+      buyLink: parsed.value.buyLink || snapshot.finalUrl,
       imageUrl: imageOf(snapshot),
       readiness: readiness(checks),
       stages: summarize(checks).map(({ id, status }) => ({ id, status })),

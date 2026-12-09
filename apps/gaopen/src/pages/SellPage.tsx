@@ -18,6 +18,7 @@ type FieldSpec = {
   placeholder: string
   max: number
   isLong?: boolean
+  isOptional?: boolean
 }
 
 const FIELDS: FieldSpec[] = [
@@ -48,9 +49,10 @@ const FIELDS: FieldSpec[] = [
   {
     id: 'buyLink',
     label: '관심 있는 사람이 갈 곳',
-    hint: '서비스 주소나 결제 링크, 오픈채팅 주소(https), 또는 메일 주소',
+    hint: '비워 두면 서비스 주소로 보내요. 결제 링크, 오픈채팅 주소(https), 메일 주소도 돼요',
     placeholder: 'https://open.kakao.com/o/…',
     max: 300,
+    isOptional: true,
   },
   { id: 'seller', label: '만든 사람 이름', hint: '공개돼요. 별명도 괜찮아요', placeholder: '', max: 30 },
   {
@@ -151,7 +153,10 @@ const SellForm = ({ nickname }: { nickname: string }) => {
       </fieldset>
       {FIELDS.map((field) => (
         <label key={field.id} className={cx('field')}>
-          <span className={cx('label')}>{field.label}</span>
+          <span className={cx('label')}>
+            {field.label}
+            {field.isOptional && ' (선택)'}
+          </span>
           <span className={cx('hint')}>{field.hint}</span>
           {field.isLong ? (
             <textarea
@@ -170,7 +175,7 @@ const SellForm = ({ nickname }: { nickname: string }) => {
               value={values[field.id]}
               placeholder={field.placeholder}
               maxLength={field.max}
-              required
+              required={!field.isOptional}
               onChange={(event) =>
                 setValues((previous) => ({ ...previous, [field.id]: event.target.value }))
               }

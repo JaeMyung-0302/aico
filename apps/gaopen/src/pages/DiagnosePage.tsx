@@ -7,11 +7,12 @@ import { Questionnaire } from '../components/Questionnaire'
 import { ResultScreen } from '../components/ResultScreen'
 import { StartScreen } from '../components/StartScreen'
 import type { CheckResult } from '../diagnose/types'
-import { answersMemo, APP_KINDS, checksFromAnswers, type Answers } from '../questionnaire'
+import { answersMemo, APP_KINDS, checksFromAnswers, FREE, type Answers } from '../questionnaire'
+import type { Goal } from '../summary'
 
 const cx = classNames.bind(styles)
 
-type Result = { url: string; checks: CheckResult[]; wantsApp: boolean; memo: string }
+type Result = { url: string; checks: CheckResult[]; wantsApp: boolean; memo: string; goal: Goal }
 
 type View =
   | { kind: 'start'; error?: string }
@@ -22,6 +23,8 @@ type View =
 export const DiagnosePage = () => {
   const [params, setParams] = useSearchParams()
   const target = params.get('u') ?? ''
+  // 무료 공개(&free=1)인지도 주소에 남겨, 결과 주소를 그대로 보내도 같은 화면이 나온다.
+  const urlGoal: Goal = params.get('free') === '1' ? 'free' : 'sell'
   const [view, setView] = useState<View>({ kind: 'start' })
 
   // 주소(?u=)가 바뀔 때마다 그 주소를 진단한다. 결과 주소를 그대로 남에게 보낼 수 있다.
@@ -36,7 +39,7 @@ export const DiagnosePage = () => {
       .then((report) => {
         if (!isActive) return
         track('diagnose')
-        const result = { url: report.url, checks: report.checks, wantsApp: false, memo: '' }
+        const result = { url: report.url, checks: report.checks, wantsApp: false, memo: '', goal: 'sell' as const }
         setView({ kind: 'result', result })
       })
       .catch((error: unknown) => {
@@ -57,8 +60,19 @@ export const DiagnosePage = () => {
         checks: checksFromAnswers(answers),
         wantsApp: APP_KINDS.includes(answers.kind),
         memo: answersMemo(answers),
+        goal: answers.selling === FREE ? 'free' : 'sell',
       },
     })
+  }
+
+  const urlParams = (url: string, goal: Goal): Record<string, string> =>
+    goal === 'free' ? { u: url, free: '1' } : { u: url }
+
+  const handleGoalChange = (goal: Goal) => {
+    if (view.kind !== 'result') return
+    // 주소 진단은 다시 진단하지 않고 주소만 바꾼다. 질문 진단은 화면 안에서만 바꾼다.
+    if (target !== '') setParams(urlParams(target, goal), { replace: true })
+    else setView({ kind: 'result', result: { ...view.result, goal } })
   }
 
   const handleRestart = () => {
@@ -80,12 +94,19 @@ export const DiagnosePage = () => {
     )
 
   if (view.kind === 'result')
-    return <ResultScreen {...view.result} onRestartClick={handleRestart} />
+    return (
+      <ResultScreen
+        {...view.result}
+        goal={target !== '' ? urlGoal : view.result.goal}
+        onGoalChange={handleGoalChange}
+        onRestartClick={handleRestart}
+      />
+    )
 
   return (
     <StartScreen
       error={view.error}
-      onUrlSubmit={(url) => setParams({ u: url })}
+      onUrlSubmit={(url, goal) => setParams(urlParams(url, goal))}
       onNoUrlClick={() => setView({ kind: 'questions' })}
     />
   )

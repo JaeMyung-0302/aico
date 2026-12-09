@@ -3,8 +3,9 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { CheckResult, Status } from '../diagnose/types'
 import { PRODUCTS, recommend, type Product } from '../products'
-import { readiness, summarize, type StageSummary } from '../summary'
+import { checksFor, readiness, summarize, type Goal, type StageSummary } from '../summary'
 import { ApplyForm } from './ApplyForm'
+import { GoalPicker } from './GoalPicker'
 import styles from './ResultScreen.module.scss'
 
 const cx = classNames.bind(styles)
@@ -14,6 +15,8 @@ type Props = {
   checks: CheckResult[]
   wantsApp: boolean
   memo: string
+  goal: Goal
+  onGoalChange: (goal: Goal) => void
   onRestartClick: () => void
 }
 
@@ -24,8 +27,11 @@ const STATUS_LABEL: Record<Status, string> = {
   unknown: '확인 전',
 }
 
-const headlineOf = (todo: number): string =>
-  todo === 0 ? '손님을 받을 준비가 됐어요' : `돈을 받기까지 ${todo}가지가 남았어요`
+const headlineOf = (todo: number, goal: Goal): string => {
+  if (goal === 'free')
+    return todo === 0 ? '누구나 쓸 준비가 됐어요' : `누구나 쓰기까지 ${todo}가지가 남았어요`
+  return todo === 0 ? '손님을 받을 준비가 됐어요' : `돈을 받기까지 ${todo}가지가 남았어요`
+}
 
 const StageCard = ({ stage }: { stage: StageSummary }) => (
   <details className={cx('stage')} open={stage.status !== 'pass'}>
@@ -56,15 +62,28 @@ const StageCard = ({ stage }: { stage: StageSummary }) => (
   </details>
 )
 
-export const ResultScreen = ({ url, checks, wantsApp, memo, onRestartClick }: Props) => {
-  const stages = summarize(checks)
+export const ResultScreen = ({
+  url,
+  checks,
+  wantsApp,
+  memo,
+  goal,
+  onGoalChange,
+  onRestartClick,
+}: Props) => {
+  const shown = checksFor(checks, goal)
+  const stages = summarize(shown, goal)
   const todo = stages.reduce((sum, stage) => sum + stage.todo, 0)
-  const [selected, setSelected] = useState<Product['id']>(recommend(stages, wantsApp))
-  const recommended = recommend(stages, wantsApp)
+  const score = readiness(shown)
+  const meterLabel = goal === 'free' ? '공개 준비도' : '판매 준비도'
+  const recommended = recommend(stages, wantsApp, goal)
+  // 직접 고르기 전에는 지금 상태에 맞는 상품을 따라간다. 무료/유료를 바꾸면 추천도 바뀐다.
+  const [picked, setPicked] = useState<Product['id'] | null>(null)
+  const selected = picked ?? recommended
   const formRef = useRef<HTMLDivElement>(null)
 
   const handleProductClick = (id: Product['id']) => {
-    setSelected(id)
+    setPicked(id)
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
@@ -72,22 +91,27 @@ export const ResultScreen = ({ url, checks, wantsApp, memo, onRestartClick }: Pr
     <section>
       <div className={cx('summary')}>
         <p className={cx('target')}>{url || '아직 주소가 없는 서비스'}</p>
-        <h1 className={cx('headline')}>{headlineOf(todo)}</h1>
+        <h1 className={cx('headline')}>{headlineOf(todo, goal)}</h1>
         {url && (
           <div className={cx('meter')}>
             <div
               className={cx('meterBar')}
               role="progressbar"
-              aria-label="판매 준비도"
-              aria-valuenow={readiness(checks)}
+              aria-label={meterLabel}
+              aria-valuenow={score}
               aria-valuemin={0}
               aria-valuemax={100}
             >
-              <div className={cx('meterFill')} style={{ width: `${readiness(checks)}%` }} />
+              <div className={cx('meterFill')} style={{ width: `${score}%` }} />
             </div>
-            <span className={cx('meterValue')}>판매 준비도 {readiness(checks)}%</span>
+            <span className={cx('meterValue')}>
+              {meterLabel} {score}%
+            </span>
           </div>
         )}
+        <div className={cx('goal')}>
+          <GoalPicker value={goal} onChange={onGoalChange} />
+        </div>
         <button type="button" className={cx('restart')} onClick={onRestartClick}>
           다른 주소 진단하기
         </button>

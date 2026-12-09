@@ -41,13 +41,18 @@ describe('parseListingInput', () => {
   })
 
   it('구매자가 갈 곳이 위험한 주소면 받지 않는다', () => {
-    for (const buyLink of ['javascript:alert(1)', 'http://run.example.com', 'data:text/html,x', '']) {
+    for (const buyLink of ['javascript:alert(1)', 'http://run.example.com', 'data:text/html,x']) {
       expect(messageOf({ ...VALID, buyLink }), buyLink).toContain('https')
     }
   })
 })
 
 describe('normalizeBuyLink', () => {
+  it('갈 곳을 비우면 빈 값으로 받는다 (서비스 주소로 채운다)', () => {
+    const parsed = parseListingInput({ ...VALID, buyLink: '  ' })
+    expect(parsed.ok && parsed.value.buyLink).toBe('')
+  })
+
   it('메일 주소는 메일 보내기 주소로 바꾼다', () => {
     expect(normalizeBuyLink('hong@example.com')).toBe('mailto:hong@example.com')
   })

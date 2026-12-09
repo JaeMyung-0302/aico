@@ -101,7 +101,9 @@ export const parseListingInput = (body: unknown): Parsed<ListingInput> => {
   if (error) return { ok: false, message: error }
   const url = textOf(body, 'url')
   if (url === '' || url.length > 300) return { ok: false, message: '서비스 주소를 적어 주세요.' }
-  const buyLink = normalizeBuyLink(textOf(body, 'buyLink'))
+  // 비워 두면 '' 로 받고, 올릴 때 확인한 서비스 주소로 채운다.
+  const buyLinkText = textOf(body, 'buyLink')
+  const buyLink = buyLinkText === '' ? '' : normalizeBuyLink(buyLinkText)
   if (buyLink === null || buyLink.length > 300)
     return {
       ok: false,

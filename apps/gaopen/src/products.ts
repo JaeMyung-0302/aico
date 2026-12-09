@@ -1,4 +1,4 @@
-import type { StageSummary } from './summary'
+import type { Goal, StageSummary } from './summary'
 
 export type Product = {
   id: 'open' | 'pay' | 'store'
@@ -37,9 +37,14 @@ export const PRODUCTS: Product[] = [
   },
 ]
 
-/** 결제 단계가 비어 있으면 "돈 받기", 앱을 원하면 "스토어 올리기", 그 밖에는 "주소 열기". */
-export const recommend = (stages: StageSummary[], wantsApp: boolean): Product['id'] => {
+/** 앱을 원하면 "스토어 올리기", 돈을 받을 건데 결제가 비어 있으면 "돈 받기", 그 밖에는 "주소 열기". */
+export const recommend = (
+  stages: StageSummary[],
+  wantsApp: boolean,
+  goal: Goal = 'sell',
+): Product['id'] => {
   if (wantsApp) return 'store'
+  if (goal === 'free') return 'open'
   const pay = stages.find((stage) => stage.id === 'pay')
   return pay?.status === 'missing' ? 'pay' : 'open'
 }

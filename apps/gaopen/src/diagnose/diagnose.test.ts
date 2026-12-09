@@ -198,6 +198,13 @@ describe('글자 판정', () => {
     expect(hasSocialLogin('이메일과 비밀번호로 로그인')).toBe(false)
   })
 
+  it('Supabase 라이브러리에 들어 있는 함수 이름만으로는 간편 로그인으로 보지 않는다', () => {
+    // 케어스케줄러(이메일 로그인만 있음)의 화면 코드에 실제로 들어 있던 조각
+    expect(hasSocialLogin('session:null},error:e};throw e}}async signInWithOAuth(e){var t,s,r,i;return')).toBe(false)
+    for (const text of ['signInWithOAuth({provider:"kakao"', "signInWithOAuth({ provider: 'google', options: {} })"])
+      expect(hasSocialLogin(text), text).toBe(true)
+  })
+
   it('코드를 실행하지 않았을 때 보이는 글자만 남긴다', () => {
     expect(visibleText('<div id="root"></div><script>const a="긴 글"</script><style>p{}</style>')).toBe('')
     expect(visibleText('<h1>달리기&nbsp;일지</h1><p>기록</p>')).toBe('달리기 일지 기록')

@@ -99,7 +99,7 @@ export const SellPage = () => {
       <LoginPrompt
         title="만든 것을 올리려면 로그인해 주세요"
         lead="무료예요. 올리면 소개 페이지가 생기고, 관심 있는 사람이 바로 찾아와요."
-        next="/sell"
+        next={`/sell${window.location.search}`}
       />
     )
   return <SellForm nickname={me.nickname} />

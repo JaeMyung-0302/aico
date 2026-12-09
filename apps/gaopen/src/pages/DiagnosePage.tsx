@@ -26,6 +26,8 @@ export const DiagnosePage = () => {
   // 무료 공개(&free=1)인지도 주소에 남겨, 결과 주소를 그대로 보내도 같은 화면이 나온다.
   const urlGoal: Goal = params.get('free') === '1' ? 'free' : 'sell'
   const [view, setView] = useState<View>({ kind: 'start' })
+  // 같은 주소를 다시 넣으면 주소창은 그대로라, 몇 번째 시도인지로 다시 진단하게 한다.
+  const [attempt, setAttempt] = useState(0)
 
   // 주소(?u=)가 바뀔 때마다 그 주소를 진단한다. 결과 주소를 그대로 남에게 보낼 수 있다.
   useEffect(() => {
@@ -49,7 +51,7 @@ export const DiagnosePage = () => {
     return () => {
       isActive = false
     }
-  }, [target])
+  }, [target, attempt])
 
   const handleAnswersSubmit = (answers: Answers) => {
     track('questions')
@@ -103,10 +105,17 @@ export const DiagnosePage = () => {
       />
     )
 
+  const handleUrlSubmit = (url: string, goal: Goal) => {
+    setParams(urlParams(url, goal))
+    setAttempt((count) => count + 1)
+  }
+
   return (
     <StartScreen
       error={view.error}
-      onUrlSubmit={(url, goal) => setParams(urlParams(url, goal))}
+      initialUrl={target}
+      initialGoal={target === '' ? null : urlGoal}
+      onUrlSubmit={handleUrlSubmit}
       onNoUrlClick={() => setView({ kind: 'questions' })}
     />
   )

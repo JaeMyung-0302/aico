@@ -8,13 +8,21 @@ const cx = classNames.bind(styles)
 
 type Props = {
   error?: string
+  initialUrl?: string
+  initialGoal?: Goal | null
   onUrlSubmit: (url: string, goal: Goal) => void
   onNoUrlClick: () => void
 }
 
-export const StartScreen = ({ error, onUrlSubmit, onNoUrlClick }: Props) => {
-  const [url, setUrl] = useState('')
-  const [goal, setGoal] = useState<Goal | null>(null)
+export const StartScreen = ({
+  error,
+  initialUrl = '',
+  initialGoal = null,
+  onUrlSubmit,
+  onNoUrlClick,
+}: Props) => {
+  const [url, setUrl] = useState(initialUrl)
+  const [goal, setGoal] = useState<Goal | null>(initialGoal)
   const [isGoalMissing, setIsGoalMissing] = useState(false)
 
   const handleSubmit = (event: FormEvent) => {

@@ -153,7 +153,7 @@ const probe = async (page: URL, html: string): Promise<Probes> => {
 /** 주소 하나를 읽어 진단에 필요한 재료를 모은다. */
 export const collect = async (target: URL): Promise<Snapshot> => {
   const page = await safeFetch(target, MAX_PAGE_BYTES);
-  if (page.status === 401 || page.status === 403) throw new DiagnoseError("private");
+  if (page.status === 401 || page.status === 403) throw new DiagnoseError("denied");
   if (page.status >= 400) throw new DiagnoseError("unreachable");
   if (!(page.headers["content-type"] ?? "").includes("html"))
     throw new DiagnoseError("not-page");
